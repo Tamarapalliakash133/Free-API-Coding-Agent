@@ -1,0 +1,96 @@
+# Free tiers change often. Verify the limits in each provider dashboard before
+# operational use. A configured model needs only its provider's own key; there
+# is no OpenAI dependency in this project.
+#   rpm = requests/minute, tpm = tokens/minute, rpd = requests/day
+# A model is used only when its key_env is set in .env.
+# Use ONE account per provider: rotating accounts to dodge limits breaks provider terms.
+
+models:
+  - id: gemini-flash
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    model: gemini-3.8-flash
+    key_env: GEMINI_API_KEY
+    rpm: 5
+    tpm: 250000
+    rpd: 20
+    max_output: 8000
+    roles: [architect, debugger, reviewer]
+
+  - id: gemini-flash-lite
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    model: gemini-3.5-flash-lite
+    key_env: GEMINI_API_KEY
+    rpm: 10
+    tpm: 250000
+    rpd: 500
+    max_output: 8000
+    roles: [frontend, backend, tester]
+
+  # One tracker reports Groq dropping to 10 rpm / 100 rpd on 2026-12-14.
+  - id: groq-gpt-oss-120b
+    base_url: https://api.groq.com/openai/v1
+    model: openai/gpt-oss-120b
+    key_env: GROQ_API_KEY
+    rpm: 10
+    tpm: 8000
+    rpd: 100
+    max_output: 3500
+    roles: [backend, tester, debugger, architect]
+
+  - id: groq-qwen
+    base_url: https://api.groq.com/openai/v1
+    model: qwen/qwen3.8-27b
+    key_env: GROQ_API_KEY
+    rpm: 10
+    tpm: 8000
+    rpd: 100
+    max_output: 3500
+    roles: [frontend, reviewer]
+
+  # Cerebras offers a fast OpenAI-compatible endpoint. Limits are account
+  # specific, so these intentionally conservative defaults are overridden by
+  # response backoff when the provider says otherwise.
+  - id: cerebras-qwen
+    base_url: https://api.cerebras.ai/v1
+    model: qwen-3.8-27b
+    key_env: CEREBRAS_API_KEY
+    rpm: 10
+    tpm: 30000
+    rpd: 1000
+    max_output: 8000
+    roles: [architect, backend, debugger]
+
+  - id: cerebras-gpt-oss
+    base_url: https://api.cerebras.ai/v1
+    model: gpt-oss-120b
+    key_env: CEREBRAS_API_KEY
+    rpm: 10
+    tpm: 30000
+    rpd: 1000
+    max_output: 8000
+    roles: [architect, backend, tester, debugger]
+
+  # openrouter/free picks whichever free model is available, so it does not go stale.
+  - id: openrouter-free
+    base_url: https://openrouter.ai/api/v1
+    model: openrouter/free
+    key_env: OPENROUTER_API_KEY
+    rpm: 20
+    tpm: 100000
+    rpd: 50
+    max_output: 8000
+    roles: []
+
+  # This is a live router, not a brittle hard-coded list: OpenRouter currently
+  # exposes 25+ zero-price models and can pick an available one per request.
+  # It is one integration that fans out across the active free catalog.
+  - id: openrouter-free-fleet
+    base_url: https://openrouter.ai/api/v1
+    model: openrouter/free
+    key_env: OPENROUTER_API_KEY
+    rpm: 20
+    tpm: 100000
+    rpd: 50
+    max_output: 8000
+    roles: [architect, frontend, backend, tester, debugger, reviewer]
+
