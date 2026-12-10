@@ -1,6 +1,6 @@
 import os
 
-from app.config import allowed_hosts, configure_environment, load_environment, refresh_environment
+from app.config import allowed_hosts, configure_environment, frontend_origins, load_environment, refresh_environment
 
 
 def test_render_hostname_is_allowed_without_opening_all_hosts(monkeypatch):
@@ -14,6 +14,12 @@ def test_explicit_allowed_hosts_override_defaults(monkeypatch):
     monkeypatch.setenv("ALLOWED_HOSTS", "app.example.com, api.example.com")
 
     assert allowed_hosts() == ["app.example.com", "api.example.com"]
+
+
+def test_frontend_origins_are_read_from_environment(monkeypatch):
+    monkeypatch.setenv("FRONTEND_ORIGINS", "https://app.onrender.com/, https://admin.example.com")
+
+    assert frontend_origins() == ["https://app.onrender.com", "https://admin.example.com"]
 
 
 def test_loads_project_root_env_file(tmp_path, monkeypatch):

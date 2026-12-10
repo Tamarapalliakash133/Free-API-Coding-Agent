@@ -60,6 +60,11 @@ therefore defaults to `SANDBOX=none` on Render and reports generated projects as
 not set `SANDBOX=local` in a public deployment, because that would execute generated code inside
 the web-service process.
 
+When the frontend and backend are separate Render services, set `VITE_API_URL` in the frontend to
+the backend origin, for example `https://your-backend.onrender.com` without `/api`. Set
+`FRONTEND_ORIGINS` in the backend to the frontend origin, for example
+`https://your-frontend.onrender.com`. Both values are applied during the next deploy.
+
 The OpenRouter integration uses `openrouter/free`, which dynamically selects from its active free
 catalog instead of maintaining a brittle list of 50 model IDs. This is the most reliable way to
 make a large, changing free fleet available behind one key. Free capacity is useful for development

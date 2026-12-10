@@ -11,6 +11,7 @@ KEY_ALIASES = {
 }
 
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "testserver")
+LOCAL_FRONTEND_ORIGINS = ("http://localhost:5173",)
 _FILE_MANAGED_VALUES: dict[str, str] = {}
 _LAST_SIGNATURE: tuple[tuple[str, int | None], ...] | None = None
 
@@ -22,6 +23,13 @@ def allowed_hosts() -> list[str]:
     if render_host := os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip():
         return [render_host]
     return list(LOCAL_HOSTS)
+
+
+def frontend_origins() -> list[str]:
+    configured = os.getenv("FRONTEND_ORIGINS", "").strip()
+    if configured:
+        return [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
+    return list(LOCAL_FRONTEND_ORIGINS)
 
 
 def environment_files(backend_root: Path, explicit_path: str | None = None) -> list[Path]:

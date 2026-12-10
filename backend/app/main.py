@@ -9,13 +9,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .agent import Agent, list_files, safe_path
-from .config import allowed_hosts, configure_environment, refresh_environment
+from .config import allowed_hosts, configure_environment, frontend_origins, refresh_environment
 from .router import Router, load_models
 from .store import Store
 
@@ -54,6 +55,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Akash", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=frontend_origins(),
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts())
 
 
