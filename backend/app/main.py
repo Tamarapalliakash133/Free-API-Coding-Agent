@@ -87,7 +87,7 @@ def handoff(pid: int, project: dict) -> dict:
         stack.append("automated tests")
     run = []
     if "backend/requirements.txt" in files:
-        run += ["cd backend", "python -m venv .venv", ".venv\\Scripts\\activate  # Windows", "pip install -r requirements.txt", "uvicorn app.main:app --reload"]
+        run += ["cd backend", "python -m venv .venv", ".venv\\Scripts\\activate", "pip install -r requirements.txt", "uvicorn app.main:app --reload"]
     if "frontend/package.json" in files:
         stack.append("React / Vite frontend"); run += ["cd frontend", "npm install", "npm run dev"]
     elif "frontend/index.html" in files:

@@ -76,7 +76,7 @@ def test_pipeline_pauses_resumes_and_debugs(tmp_path):
             return reply(json.dumps(PLAN))
         if "Write the file `backend/calc.py`" in prompt:
             calls["calc"] += 1
-            quota_out["on"] = True  # quota runs out right after the first file
+            quota_out["on"] = True
             return reply("```python\ndef add(a, b):\n    return a - b\n```")
         if "Write the file" in prompt:
             return reply(TEST_FILE)
@@ -92,12 +92,11 @@ def test_pipeline_pauses_resumes_and_debugs(tmp_path):
     p = store.get_project(pid)
     assert p["status"] == "paused" and p["state"]["done"] == ["backend/calc.py"]
 
-    # New objects, same database: simulates a restart after the quota resets.
     quota_out["on"] = False
     store2, router2 = make(tmp_path, handler, ["a"])
     asyncio.run(Agent(store2, router2, tmp_path / "ws", "local").run(pid))
     assert store2.get_project(pid)["status"] == "completed", store2.events(pid)
-    assert calls == {"plan": 1, "calc": 1}  # finished work was not redone
+    assert calls == {"plan": 1, "calc": 1}
     assert (tmp_path / "ws" / str(pid) / "backend/tests/test_calc.py").read_text() == TEST_FILE
 
 

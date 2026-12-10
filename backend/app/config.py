@@ -7,13 +7,9 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 KEY_ALIASES = {
-    # Google documents Gemini credentials with both names in different tools.
-    # Accept the common Google name without ever overwriting an explicit Gemini key.
     "GEMINI_API_KEY": ("GOOGLE_API_KEY",),
 }
 
-# Keys and values last populated by .env files (rather than the host environment)
-# so live edits to .env can update them without clobbering deployment secrets.
 _FILE_MANAGED_VALUES: dict[str, str] = {}
 _LAST_SIGNATURE: tuple[tuple[str, int | None], ...] | None = None
 

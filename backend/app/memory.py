@@ -39,7 +39,7 @@ class WorkspaceMemory:
             )
             self.collection = client.get_or_create_collection("workspace_memory")
             self.reason = "ready"
-        except Exception as exc:  # history continues to work even if vector memory is unavailable
+        except Exception as exc:
             self.reason = f"unavailable: {type(exc).__name__}"
 
     @property

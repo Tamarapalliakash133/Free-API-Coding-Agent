@@ -53,7 +53,7 @@ def write_file(root: Path, relative: str, content: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(target.name + ".tmp")
     tmp.write_text(content, encoding="utf-8")
-    os.replace(tmp, target)  # atomic: a crash never leaves half a file
+    os.replace(tmp, target)
 
 
 def list_files(root: Path) -> list[str]:
@@ -68,7 +68,7 @@ def list_files(root: Path) -> list[str]:
 
 def parse_plan(text: str) -> dict:
     start, end = text.find("{"), text.rfind("}")
-    plan = json.loads(text[start:end + 1])  # JSONDecodeError is a ValueError
+    plan = json.loads(text[start:end + 1])
     files = plan.get("files")
     if not isinstance(files, list) or not 0 < len(files) <= MAX_FILES:
         raise ValueError(f"plan must list 1-{MAX_FILES} files")
@@ -139,7 +139,7 @@ class Agent:
         except NoModelAvailable as exc:
             self.store.add_event(pid, "error", str(exc))
             self.store.update_project(pid, status="failed")
-        except Exception as exc:  # keep the worker alive and show the reason in the UI
+        except Exception as exc:
             self.store.add_event(pid, "error", f"{type(exc).__name__}: {exc}")
             self.store.update_project(pid, status="failed")
 
@@ -192,13 +192,13 @@ class Agent:
             for spec in plan["files"]:
                 path = spec["path"]
                 if path in state["done"]:
-                    continue  # checkpoint: already written by an earlier run
+                    continue
                 role = spec.get("role") if spec.get("role") in ("frontend", "backend", "tester") else "backend"
                 prompt = (f"{brief}\n\nRelated files:\n{context(ws, spec.get('depends_on') or [])}\n\n"
                           f"Write the file `{path}`. Purpose: {spec.get('purpose', '')}\n"
                           "Reply with the raw file content only, no explanation.")
                 if path.endswith("__init__.py"):
-                    content = ""  # package marker: no need to spend quota on it
+                    content = ""
                 else:
                     content = await self._ask(pid, role, prompt, parse_file)
                 write_file(ws, path, content)
@@ -246,7 +246,6 @@ class Agent:
                       f"Fix the root cause. Do not delete or weaken tests.\n{FILE_FORMAT}")
             changes = await self._ask(pid, "debugger", prompt, parse_changes)
             for path, content in changes.items():
-                # Existing tests are locked at first, so a model cannot "pass" by gutting them.
                 if is_test(path) and (ws / path).exists() and rounds < 3:
                     self.store.add_event(pid, "warning", f"blocked an edit to {path}")
                     continue

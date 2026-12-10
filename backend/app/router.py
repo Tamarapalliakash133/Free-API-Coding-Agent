@@ -29,8 +29,6 @@ class Model:
     rpd: int
     max_output: int
     roles: list[str] = field(default_factory=list)
-    # Context capacity is independent from a provider's per-minute quota.
-    # The default is deliberately conservative and can be overridden in YAML.
     context_window: int = 32768
 
     @property
@@ -100,7 +98,6 @@ class Router:
 
     def _candidates(self, role: str) -> list[Model]:
         configured = [m for m in self.models if m.key]
-        # Models suited to the role come first; every other model is a fallback.
         return sorted(configured, key=lambda m: role not in m.roles)
 
     def _minute_tokens(self, m: Model) -> int:
@@ -142,7 +139,7 @@ class Router:
             return None
         total = (data.get("usage") or {}).get("total_tokens")
         extra = (total or len(text) // 3) - estimate_tokens(messages)
-        if extra > 0:  # count output tokens without counting a second request
+        if extra > 0:
             self.store.add_usage_tokens(m.id, extra)
         text = re.sub(r"(?s)^\s*<think>.*?</think>", "", text)
         if not text.strip():
@@ -174,9 +171,6 @@ class Router:
                     "backend/.env, or .env, then restart the service"
                 )
             size = estimate_tokens(request)
-            # TPM is a *rate limit*, not a model context window. Using it here
-            # made small prompts look too large whenever no candidate existed or
-            # a provider had a modest throughput quota.
             fitting = [(m, min(m.max_output, m.context_window - size - 200)) for m in candidates]
             fitting = [(m, out) for m, out in fitting if out >= 800]
             if not fitting:
@@ -189,7 +183,6 @@ class Router:
                     f"request (~{size} tokens) needs room for an 800-token reply, but every configured "
                     "model has too small a per-minute token quota"
                 )
-            # Reserve room for a useful reply when checking the rolling TPM quota.
             waits = [(self._wait_time(m, size + 800), i, m, out) for i, (m, out) in enumerate(rate_capable)]
             ready = [w for w in waits if w[0] == 0]
             if not ready:
@@ -205,8 +198,6 @@ class Router:
             available_minute_tokens = model.tpm - self._minute_tokens(model) - size - 200
             max_tokens = min(context_limited_output, available_minute_tokens)
             if max_tokens < 800:
-                # The clock can move between the readiness check and this point;
-                # retry the scheduling pass rather than misreporting prompt size.
                 await asyncio.sleep(0.5)
                 continue
             result = await self._call(model, request, max_tokens, log)

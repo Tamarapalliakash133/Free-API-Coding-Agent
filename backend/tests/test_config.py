@@ -66,7 +66,6 @@ def test_empty_env_var_is_populated_and_live_edits_reload(tmp_path, monkeypatch)
     assert os.environ.get("TEST_PROVIDER_KEY", "") == ""
 
     env_file.write_text("TEST_PROVIDER_KEY=added-later\n", encoding="utf-8")
-    # Ensure mtime changes even on filesystems with coarse timestamp resolution.
     os.utime(env_file, (env_file.stat().st_atime, env_file.stat().st_mtime + 2))
     assert refresh_environment(backend_root) is True
     assert os.environ["TEST_PROVIDER_KEY"] == "added-later"

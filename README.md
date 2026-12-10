@@ -12,9 +12,8 @@ Needs Python 3.11+, Node 20+, and Docker (to test generated code safely).
 cd frontend && npm install && npm run build
 cd ../backend
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
-# Create backend/.env from backend/.env.example and add only the provider keys you want to use.
 uvicorn app.main:app --port 8000
 ```
 Open http://localhost:8000. For UI development, run `npm run dev` in `frontend/`.
