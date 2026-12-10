@@ -24,7 +24,8 @@ configure_environment(ROOT)
 DATA = Path(os.getenv("DATA_DIR", ROOT / "data"))
 store = Store(DATA / "devrelay.db")
 router = Router(load_models(Path(os.getenv("PROVIDERS_FILE", ROOT / "providers.yaml"))), store)
-agent = Agent(store, router, DATA / "workspaces", os.getenv("SANDBOX", "docker").split("#")[0].strip())
+DEFAULT_SANDBOX = "none" if os.getenv("RENDER") else "docker"
+agent = Agent(store, router, DATA / "workspaces", os.getenv("SANDBOX", DEFAULT_SANDBOX).split("#")[0].strip())
 WORKER_COUNT = max(1, min(int(os.getenv("WORKER_COUNT", "3")), 8))
 
 
@@ -36,7 +37,7 @@ async def worker(worker_id: int) -> None:
         project = store.claim_next()
         if project:
             if refresh_environment(ROOT):
-                agent.sandbox = os.getenv("SANDBOX", "docker").split("#")[0].strip()
+                agent.sandbox = os.getenv("SANDBOX", DEFAULT_SANDBOX).split("#")[0].strip()
             store.add_event(project["id"], "worker", f"worker {worker_id} claimed the job")
             await agent.run(project["id"], project)
         else:
@@ -240,4 +241,4 @@ if UI.is_dir():
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=False)
+    uvicorn.run("app.main:app", host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "8000")), reload=False)

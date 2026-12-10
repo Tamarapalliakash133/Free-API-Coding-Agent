@@ -16,7 +16,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --port 8000
 ```
-Open http://localhost:8000. For UI development, run `npm run dev` in `frontend/`.
+For local UI development, run `npm run dev` in `frontend/`.
 Tests: `python -m pytest -q` in `backend/` (they set SANDBOX=local and install `pytest` into a temp venv).
 
 ## How it works
@@ -50,9 +50,15 @@ priority over files. For local use, the server checks `ENV_FILE` (when set), the
 then the project-root `.env`; copy `backend/.env.example` to the location you choose. Restart the
 server after changing any key.
 
-On Render, the service automatically accepts its `RENDER_EXTERNAL_HOSTNAME` and exposes `/healthz`
-for the health check. If you add a custom domain, set `ALLOWED_HOSTS` to a comma-separated list of
-the public domains you want to accept, then set Render's health-check path to `/healthz`.
+For Render, use `uvicorn app.main:app --host 0.0.0.0 --port $PORT` as the start command and
+`/healthz` as the health-check path. The service automatically accepts its
+`RENDER_EXTERNAL_HOSTNAME`; if you add a custom domain, set `ALLOWED_HOSTS` to a comma-separated
+list of the public domains you want to accept.
+
+Render does not provide the local Docker sandbox used for generated-project tests. The service
+therefore defaults to `SANDBOX=none` on Render and reports generated projects as unverified. Do
+not set `SANDBOX=local` in a public deployment, because that would execute generated code inside
+the web-service process.
 
 The OpenRouter integration uses `openrouter/free`, which dynamically selects from its active free
 catalog instead of maintaining a brittle list of 50 model IDs. This is the most reliable way to
@@ -69,7 +75,7 @@ choice later if you add parallel or branching agents.
 - "completed" means the model-written tests passed and the frontend built. It does not prove
   the app does everything you asked. Review the code.
 - A reply lost to a network error is requested again; only length-truncated replies are continued.
-- One project runs at a time, no user accounts. It only answers on localhost; do not expose it.
+- One project runs at a time and has no user accounts. Add authentication before exposing it broadly.
 - It builds new projects; it does not yet edit an existing codebase.
 - `SANDBOX=local` runs AI-written code on your machine. Use Docker when you can.
 - Free tiers may use your prompts for training, so do not send confidential code.

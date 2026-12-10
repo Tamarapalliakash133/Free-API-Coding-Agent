@@ -7,7 +7,7 @@ def test_render_hostname_is_allowed_without_opening_all_hosts(monkeypatch):
     monkeypatch.delenv("ALLOWED_HOSTS", raising=False)
     monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "devrelay.onrender.com")
 
-    assert allowed_hosts() == ["localhost", "127.0.0.1", "testserver", "devrelay.onrender.com"]
+    assert allowed_hosts() == ["devrelay.onrender.com"]
 
 
 def test_explicit_allowed_hosts_override_defaults(monkeypatch):

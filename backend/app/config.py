@@ -19,10 +19,9 @@ def allowed_hosts() -> list[str]:
     configured = os.getenv("ALLOWED_HOSTS", "").strip()
     if configured:
         return [host.strip() for host in configured.split(",") if host.strip()]
-    hosts = list(LOCAL_HOSTS)
     if render_host := os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip():
-        hosts.append(render_host)
-    return hosts
+        return [render_host]
+    return list(LOCAL_HOSTS)
 
 
 def environment_files(backend_root: Path, explicit_path: str | None = None) -> list[Path]:
