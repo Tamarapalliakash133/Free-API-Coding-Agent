@@ -22,6 +22,13 @@ def test_frontend_origins_are_read_from_environment(monkeypatch):
     assert frontend_origins() == ["https://app.onrender.com", "https://admin.example.com"]
 
 
+def test_render_uses_the_deployed_frontend_origin_by_default(monkeypatch):
+    monkeypatch.delenv("FRONTEND_ORIGINS", raising=False)
+    monkeypatch.setenv("RENDER", "true")
+
+    assert frontend_origins() == ["https://free-api-coding-agent.onrender.com"]
+
+
 def test_loads_project_root_env_file(tmp_path, monkeypatch):
     backend_root = tmp_path / "backend"
     backend_root.mkdir()

@@ -12,6 +12,7 @@ KEY_ALIASES = {
 
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "testserver")
 LOCAL_FRONTEND_ORIGINS = ("http://localhost:5173",)
+RENDER_FRONTEND_ORIGINS = ("https://free-api-coding-agent.onrender.com",)
 _FILE_MANAGED_VALUES: dict[str, str] = {}
 _LAST_SIGNATURE: tuple[tuple[str, int | None], ...] | None = None
 
@@ -29,6 +30,8 @@ def frontend_origins() -> list[str]:
     configured = os.getenv("FRONTEND_ORIGINS", "").strip()
     if configured:
         return [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
+    if os.getenv("RENDER"):
+        return list(RENDER_FRONTEND_ORIGINS)
     return list(LOCAL_FRONTEND_ORIGINS)
 
 
