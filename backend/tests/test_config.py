@@ -1,6 +1,19 @@
 import os
 
-from app.config import configure_environment, load_environment, refresh_environment
+from app.config import allowed_hosts, configure_environment, load_environment, refresh_environment
+
+
+def test_render_hostname_is_allowed_without_opening_all_hosts(monkeypatch):
+    monkeypatch.delenv("ALLOWED_HOSTS", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "devrelay.onrender.com")
+
+    assert allowed_hosts() == ["localhost", "127.0.0.1", "testserver", "devrelay.onrender.com"]
+
+
+def test_explicit_allowed_hosts_override_defaults(monkeypatch):
+    monkeypatch.setenv("ALLOWED_HOSTS", "app.example.com, api.example.com")
+
+    assert allowed_hosts() == ["app.example.com", "api.example.com"]
 
 
 def test_loads_project_root_env_file(tmp_path, monkeypatch):

@@ -10,8 +10,19 @@ KEY_ALIASES = {
     "GEMINI_API_KEY": ("GOOGLE_API_KEY",),
 }
 
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "testserver")
 _FILE_MANAGED_VALUES: dict[str, str] = {}
 _LAST_SIGNATURE: tuple[tuple[str, int | None], ...] | None = None
+
+
+def allowed_hosts() -> list[str]:
+    configured = os.getenv("ALLOWED_HOSTS", "").strip()
+    if configured:
+        return [host.strip() for host in configured.split(",") if host.strip()]
+    hosts = list(LOCAL_HOSTS)
+    if render_host := os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip():
+        hosts.append(render_host)
+    return hosts
 
 
 def environment_files(backend_root: Path, explicit_path: str | None = None) -> list[Path]:

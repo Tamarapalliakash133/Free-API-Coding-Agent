@@ -8,7 +8,6 @@ import zipfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
@@ -16,12 +15,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .agent import Agent, list_files, safe_path
-from .config import configure_environment, refresh_environment
+from .config import allowed_hosts, configure_environment, refresh_environment
 from .router import Router, load_models
 from .store import Store
 
 ROOT = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT / ".env")
+configure_environment(ROOT)
 DATA = Path(os.getenv("DATA_DIR", ROOT / "data"))
 store = Store(DATA / "devrelay.db")
 router = Router(load_models(Path(os.getenv("PROVIDERS_FILE", ROOT / "providers.yaml"))), store)
@@ -54,7 +53,12 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Akash", lifespan=lifespan)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts())
+
+
+@app.get("/healthz", include_in_schema=False)
+def health() -> dict[str, bool]:
+    return {"ok": True}
 
 
 class NewProject(BaseModel):

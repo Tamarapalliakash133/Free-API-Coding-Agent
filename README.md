@@ -50,6 +50,10 @@ priority over files. For local use, the server checks `ENV_FILE` (when set), the
 then the project-root `.env`; copy `backend/.env.example` to the location you choose. Restart the
 server after changing any key.
 
+On Render, the service automatically accepts its `RENDER_EXTERNAL_HOSTNAME` and exposes `/healthz`
+for the health check. If you add a custom domain, set `ALLOWED_HOSTS` to a comma-separated list of
+the public domains you want to accept, then set Render's health-check path to `/healthz`.
+
 The OpenRouter integration uses `openrouter/free`, which dynamically selects from its active free
 catalog instead of maintaining a brittle list of 50 model IDs. This is the most reliable way to
 make a large, changing free fleet available behind one key. Free capacity is useful for development
